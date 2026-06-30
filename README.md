@@ -68,7 +68,24 @@ src/
 
 Everything funnels through `src/data/api.ts` — `fetchJobs()` and `fetchJobById()`. Replace the bodies of those two functions with real `fetch` calls (or your client of choice); every store, hook, and component already consumes them as async functions, so no other file needs to change.
 
-## Notable design decisions
+## Deploy (Vercel)
+
+A `vercel.json` is included, so deployment is zero-config:
+
+1. Push this repo to GitHub.
+2. In Vercel, "Add New Project" → import the repo. It auto-detects Vite; the build command and output directory are already set via `vercel.json`.
+3. Deploy. Every push to `main` redeploys automatically.
+
+The `rewrites` rule in `vercel.json` is required because this is a single-page app using client-side routing (React Router) — without it, a direct visit or refresh on a route like `/jobs/job-001` would 404 since there's no matching file on disk; the rewrite serves `index.html` for every path so the client router can take over.
+
+Alternatively, via CLI from the project root:
+```bash
+npm install -g vercel
+vercel        # preview deploy
+vercel --prod # production deploy
+```
+
+
 
 - **Skill match scoring**: `calculateSkillMatch` in `utils/skillMatch.ts` is a pure function — case/whitespace-insensitive comparison, returns matched/missing skills plus a 0–100 score classified as strong (70%+), partial (40–69%), or low (<40%).
 - **Salary filtering uses range overlap, not containment** — a job paying ₹20L–₹35L still matches a "₹30L+" filter, which is the behavior a job-seeker expects, even though the job's range isn't fully inside the filter's range.
